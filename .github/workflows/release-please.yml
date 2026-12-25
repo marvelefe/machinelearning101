@@ -1,0 +1,43 @@
+name: Release Please
+
+# Versioning & releases only — no npm/package publishing happens here.
+#
+# How it works:
+#  1. Conventional commits merged into `main` are collected.
+#  2. Release Please opens/updates a "chore(main): release x.y.z" PR that bumps
+#     the version in package.json / package-lock.json and writes CHANGELOG.md.
+#  3. Merging that PR creates the git tag and the GitHub Release.
+on:
+  push:
+    branches: [main]
+
+# The action needs to push the release PR branch, open/update the PR and
+# create the tag + release. Nothing is published to a package registry.
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Version & release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Release Please
+        uses: googleapis/release-please-action@v4
+        with:
+          # The built-in GITHUB_TOKEN is enough to open the release PR and
+          # create tags/releases, provided the repository allows GitHub Actions
+          # to create pull requests (Settings > Actions > General >
+          # "Allow GitHub Actions to create and approve pull requests").
+          #
+          # Optional secrets.RELEASE_PLEASE_TOKEN: set it to a PAT or a GitHub
+          # App installation token if CI should also run on the release PR.
+          # Events created with GITHUB_TOKEN do not trigger other workflows.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

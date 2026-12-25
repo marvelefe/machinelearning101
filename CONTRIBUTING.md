@@ -137,6 +137,12 @@ git commit -m "docs: clarify feature scaling explanation"
 ```
 
 Use the imperative mood and keep commits atomic — one logical change per commit.
+Commit messages are validated with [commitlint](https://commitlint.js.org/) locally
+(through a Husky `commit-msg` hook) and in CI.
+
+Releases are automated with [Release Please](https://github.com/googleapis/release-please):
+conventional commits merged into `main` update the release PR, and merging that PR
+bumps the version, updates `CHANGELOG.md`, and creates the GitHub release and tag.
 
 ### 5. Push and Open a Pull Request
 
