@@ -13,10 +13,16 @@
           </button>
 
           <NuxtLink to="/"
-            class="flex items-center space-x-2 text-xl font-bold text-gray-900 hover:text-blue-600 transition-colors">
-            <Icon name="mdi:brain" class="w-8 h-8 text-blue-600" />
+            class="flex items-center space-x-2 text-lg sm:text-xl font-bold text-gray-900 hover:text-blue-600 transition-colors">
+            <Icon name="mdi:brain" class="w-7 h-7 sm:w-8 sm:h-8 text-blue-600" />
             <span>Machine Learning 101</span>
           </NuxtLink>
+          <span
+            class="ml-2 inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500"
+            :title="`Version ${appVersion}`"
+            :aria-label="`Application version ${appVersion}`">
+            v{{ appVersion }}
+          </span>
         </div>
 
         <!-- Desktop navigation -->
@@ -29,8 +35,11 @@
           </NuxtLink>
         </nav>
 
-        <!-- Right side: Progress indicator and Auth -->
+        <!-- Right side: GitHub, Progress indicator and Auth -->
         <div class="hidden lg:flex items-center space-x-4">
+          <!-- GitHub stars link -->
+          <GithubStars />
+
           <!-- Progress indicator -->
           <NuxtLink to="/progress" 
              v-if="isAuthenticated"
@@ -165,6 +174,11 @@
           </NuxtLink>
         </nav>
 
+        <!-- Mobile GitHub link -->
+        <div class="mt-4 px-3">
+          <GithubStars />
+        </div>
+
         <!-- Mobile progress indicator -->
         <div class="mt-4 px-3 py-2 bg-gray-50 rounded-md">
           <div class="flex items-center justify-between mb-2">
@@ -226,6 +240,9 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 
 const route = useRoute();
+
+// App version, kept in sync by release-please (see release-please-config.json).
+const appVersion = useRuntimeConfig().public.appVersion;
 
 // Import stores and composables
 import { useProgressStore } from '~/stores/progress';

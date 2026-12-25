@@ -1,8 +1,15 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
+
+// Package version is kept in sync by release-please on every version bump, so
+// reading it here keeps the version displayed in the UI up to date.
+const { version: appVersion } = JSON.parse(
+  readFileSync(resolve(rootDir, "package.json"), "utf-8"),
+) as { version: string };
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
@@ -183,6 +190,12 @@ export default defineNuxtConfig({
       // Set via environment variable:
       // NUXT_PUBLIC_API_URL=https://api.yourdomain.com
       apiUrl: "",
+      // Exposed in the UI (header badge). Kept in sync by release-please.
+      // Overridable via NUXT_PUBLIC_APP_VERSION.
+      appVersion,
+      // Repository shown in the header (star count + source link).
+      // Overridable via NUXT_PUBLIC_GITHUB_REPO.
+      githubRepo: "marvelefe/machinelearning101",
     },
   },
  
