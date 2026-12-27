@@ -7,7 +7,8 @@
  * Requirements: 8.5, 13.4
  */
 
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { useReducedMotion } from './useReducedMotion';
 
 /**
  * Animation callback function type
@@ -119,6 +120,7 @@ export function useAnimationFrame(callback: AnimationCallback, autoStart: boolea
  * Composable for smooth value interpolation
  */
 export function useSmoothValue(initialValue: number, smoothing: number = 0.1) {
+  const reducedMotion = useReducedMotion();
   const currentValue = ref(initialValue);
   const targetValue = ref(initialValue);
   
@@ -144,6 +146,7 @@ export function useSmoothValue(initialValue: number, smoothing: number = 0.1) {
    * Set target value and start interpolation
    */
   const setValue = (value: number) => {
+    if (reducedMotion.value) return setImmediate(value);
     targetValue.value = value;
     
     if (animationId === null) {
@@ -162,6 +165,10 @@ export function useSmoothValue(initialValue: number, smoothing: number = 0.1) {
     currentValue.value = value;
     targetValue.value = value;
   };
+
+  watch(reducedMotion, (reduced) => {
+    if (reduced) setImmediate(targetValue.value);
+  });
 
   // Clean up on unmount
   onUnmounted(() => {

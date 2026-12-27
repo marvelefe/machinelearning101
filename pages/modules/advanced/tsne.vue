@@ -61,7 +61,7 @@
           </div>
           
           <!-- Animation Controls -->
-          <div v-if="animationFrames.length > 0" class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+          <div v-if="!reducedMotion && animationFrames.length > 0" class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
             <h3 class="text-sm font-semibold text-blue-700 mb-3">Animation</h3>
             <div class="space-y-3">
               <div class="flex items-center gap-2">
@@ -155,7 +155,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { useReducedMotion } from '~/composables/useReducedMotion';
 import { useModuleStore } from '~/stores/module';
 import { useProgressStore } from '~/stores/progress';
 import { useTableOfContents } from '~/composables/useTableOfContents';
@@ -263,10 +264,11 @@ const embeddingSeries = ref<ScatterSeries[]>([]);
 const embedding3D = ref<any>(null);
 
 // Animation
+const reducedMotion = useReducedMotion();
 const animationFrames = ref<number[][][]>([]);
 const currentFrame = ref(0);
 const isAnimating = ref(false);
-let animationInterval: any = null;
+let animationInterval: ReturnType<typeof setInterval> | null = null;
 
 // Quiz data with loading state
 const { quizData, loading: quizLoading, error: quizError, loadQuiz, retry: retryQuizLoad } = useQuizLoader();
@@ -535,7 +537,7 @@ const handleLoadBookmark = async (bookmarkParameters: Record<string, any>) => {
  * Play animation
  */
 const playAnimation = () => {
-  if (animationFrames.value.length === 0) return;
+  if (reducedMotion.value || animationFrames.value.length === 0) return;
   
   isAnimating.value = true;
   currentFrame.value = 0;
@@ -581,7 +583,7 @@ const stopAnimation = () => {
   
   // Reset to final frame
   if (algorithm && animationFrames.value.length > 0) {
-    const finalFrame = animationFrames.value[animationFrames.value.length - 1];
+    const finalFrame = algorithm.getEmbedding();
     if (finalFrame && finalFrame.length > 0) {
       const x = finalFrame.map(point => point[0]);
       const y = finalFrame.map(point => point[1]);
@@ -601,4 +603,10 @@ const stopAnimation = () => {
   }
 };
 
+watch(reducedMotion, (reduced) => {
+  if (reduced && isAnimating.value) stopAnimation();
+});
+onUnmounted(() => {
+  if (animationInterval !== null) clearInterval(animationInterval);
+});
 </script>

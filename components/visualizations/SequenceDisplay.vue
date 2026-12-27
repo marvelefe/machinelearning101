@@ -117,7 +117,7 @@
       </div>
       
       <!-- Animation Controls -->
-      <div v-if="generatedText && generatedText.steps.length > 0" class="animation-controls">
+      <div v-if="!reducedMotion && generatedText && generatedText.steps.length > 0" class="animation-controls">
         <button
           class="control-button"
           @click="toggleAnimation"
@@ -146,6 +146,7 @@
 
 <script setup lang="ts">
 import { ref, watch, onUnmounted } from 'vue';
+import { useReducedMotion } from '~/composables/useReducedMotion';
 import type { GeneratedText } from '~/algorithms/nlp/TextGeneration';
 
 /**
@@ -172,6 +173,7 @@ const props = withDefaults(defineProps<Props>(), {
   autoPlay: false,
 });
 
+const reducedMotion = useReducedMotion();
 const hoveredStep = ref<number | null>(null);
 const selectedStep = ref<number | null>(null);
 const isAnimating = ref(false);
@@ -256,14 +258,21 @@ const stopAnimation = () => {
  * Requirements: 3.3
  */
 watch(() => props.generatedText, (newText) => {
+  stopAnimation();
   if (newText && newText.steps.length > 0) {
-    selectedStep.value = 0;
-    if (props.autoPlay) {
+    selectedStep.value = reducedMotion.value ? newText.steps.length - 1 : 0;
+    if (props.autoPlay && !reducedMotion.value) {
       startAnimation();
     }
   } else {
     selectedStep.value = null;
+  }
+});
+
+watch(reducedMotion, (reduced) => {
+  if (reduced && props.generatedText?.steps.length) {
     stopAnimation();
+    selectedStep.value = props.generatedText.steps.length - 1;
   }
 });
 
