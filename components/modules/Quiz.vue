@@ -125,6 +125,7 @@ import Button from '~/components/shared/Button.vue';
 import { useProgressStore } from '~/stores/progress';
 import { useAnalyticsStore } from '~/stores/analytics';
 import { useModuleNavigation } from '~/composables/useModuleNavigation';
+import { useReducedMotion } from '~/composables/useReducedMotion';
 
 /**
  * Quiz Component
@@ -151,6 +152,7 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<Emits>();
 
 const router = useRouter();
+const reducedMotion = useReducedMotion();
 
 // Get navigation from global composable
 const { nextModulePath, loadNavigation } = useModuleNavigation();
@@ -199,10 +201,10 @@ const startQuiz = () => {
   quizResult.value = null;
 
   window.scrollTo({
-  top: 0,
-  left: 0,
-  behavior: 'smooth'
-});
+    top: 0,
+    left: 0,
+    behavior: reducedMotion.value ? 'instant' : 'smooth'
+  });
 };
 
 /**
@@ -344,7 +346,7 @@ onMounted(async () => {
  * Trigger confetti animation when quiz is passed
  */
 const triggerConfetti = () => {
-  if (!confettiCanvas.value) return;
+  if (reducedMotion.value || !confettiCanvas.value) return;
 
   const canvas = confettiCanvas.value;
   const ctx = canvas.getContext('2d');
@@ -385,6 +387,7 @@ const triggerConfetti = () => {
   let animationId: number;
   const animate = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (reducedMotion.value || !canvas.isConnected) return;
 
     particles.forEach((particle, index) => {
       particle.x += particle.vx;
@@ -427,6 +430,7 @@ const triggerConfetti = () => {
  * Trigger shake animation when quiz is failed
  */
 const triggerShakeAnimation = () => {
+  if (reducedMotion.value) return;
   const resultsElement = document.querySelector('.quiz-results');
   if (resultsElement) {
     resultsElement.classList.add('shake-animation');

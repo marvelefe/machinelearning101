@@ -115,6 +115,7 @@ import { useRouter } from 'vue-router';
 import { useBreadcrumbs } from '~/composables/useBreadcrumbs';
 import { useKeyboardShortcuts } from '../../composables/useKeyboardShortcuts';
 import { useModuleNavigation } from '~/composables/useModuleNavigation';
+import { useReducedMotion } from '~/composables/useReducedMotion';
 import { useModuleStore } from '~/stores/module';
 import Breadcrumb from '~/components/shared/Breadcrumb.vue';
 import ModuleNavigation from '~/components/modules/ModuleNavigation.vue';
@@ -148,6 +149,7 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
+const reducedMotion = useReducedMotion();
 const { breadcrumbs } = useBreadcrumbs();
 const moduleStore = useModuleStore();
 
@@ -225,7 +227,7 @@ const scrollToHeading = (id: string) => {
 
     window.scrollTo({
       top: offsetPosition,
-      behavior: 'smooth'
+      behavior: reducedMotion.value ? 'instant' : 'smooth'
     });
 
     activeTocId.value = id;
@@ -271,7 +273,7 @@ const handleScroll = () => {
 
 // Reset scroll position when switching tabs
 watch(activeTab, () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: reducedMotion.value ? 'instant' : 'smooth' });
 });
 
 onMounted(async () => {

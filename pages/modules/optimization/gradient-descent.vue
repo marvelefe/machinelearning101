@@ -28,7 +28,7 @@
                 @click="handleStep">
                 Step
               </Button>
-              <Button variant="secondary" size="sm" :disabled="isOptimizing || state === 'completed'"
+              <Button v-if="!reducedMotion" variant="secondary" size="sm" :disabled="isOptimizing || state === 'completed'"
                 @click="handlePlay">
                 {{ state === 'running' ? 'Pause' : 'Play' }}
               </Button>
@@ -110,7 +110,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { useReducedMotion } from '~/composables/useReducedMotion';
 import { useModuleStore } from '~/stores/module';
 import { useTableOfContents } from '~/composables/useTableOfContents';
 import { GradientDescentVisualization } from '~/algorithms/optimization/GradientDescentVisualization';
@@ -303,7 +304,17 @@ const lossHistory = computed<LineSeries[]>(() => {
 
 // Visualization instance
 let visualization = ref<GradientDescentVisualization | null>(null);
+const reducedMotion = useReducedMotion();
 let animationFrameId: number | null = null;
+let animationTimer: ReturnType<typeof setTimeout> | null = null;
+
+const cancelPlayback = () => {
+  if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+  if (animationTimer !== null) clearTimeout(animationTimer);
+  animationFrameId = null;
+  animationTimer = null;
+};
+onUnmounted(cancelPlayback);
 
 // Quiz data with loading state
 // Requirements: 1.1, 2.1, 2.4
@@ -327,6 +338,7 @@ onMounted(async () => {
  * Initialize gradient descent visualization
  */
 const initializeVisualization = () => {
+  cancelPlayback();
   const lossFunc = getLossFunction(parameters.value.lossFunction);
   const initialParams = [parameters.value.startX, parameters.value.startY];
 
@@ -442,6 +454,7 @@ const handleReset = () => {
 const handleStart = async () => {
   if (!visualization.value) return;
 
+  cancelPlayback();
   isOptimizing.value = true;
   error.value = null;
 
@@ -456,6 +469,11 @@ const handleStart = async () => {
     isOptimizing.value = false;
   }
 };
+
+// Finish a running playback through the same path as Start Optimization.
+watch(reducedMotion, (reduced) => {
+  if (reduced && state.value === 'running' && !isOptimizing.value) void handleStart();
+});
 
 /**
  * Handle single step
@@ -476,10 +494,7 @@ const handlePlay = () => {
 
   if (state.value === 'running') {
     visualization.value.pause();
-    if (animationFrameId !== null) {
-      cancelAnimationFrame(animationFrameId);
-      animationFrameId = null;
-    }
+    cancelPlayback();
   } else {
     visualization.value.resume();
     animateOptimization();
@@ -502,7 +517,7 @@ const animateOptimization = () => {
   // Continue animation if not completed
   if (!visualization.value.isComplete()) {
     animationFrameId = requestAnimationFrame(() => {
-      setTimeout(animateOptimization, 100); // 10 steps per second
+      animationTimer = setTimeout(animateOptimization, 100); // 10 steps per second
     });
   }
 };
@@ -511,11 +526,6 @@ const animateOptimization = () => {
  * Handle reset optimization
  */
 const handleResetOptimization = () => {
-  if (animationFrameId !== null) {
-    cancelAnimationFrame(animationFrameId);
-    animationFrameId = null;
-  }
-
   initializeVisualization();
 };
 

@@ -137,6 +137,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, nextTick, watch } from 'vue';
+import { useChartAnimation } from '~/composables/useReducedMotion';
 import { useModuleStore } from '~/stores/module';
 import { useDataset } from '~/composables/useDataset';
 import { useModules } from '~/composables/useModules';
@@ -252,6 +253,7 @@ const featureChartCanvas = ref<HTMLCanvasElement | null>(null);
 // Chart instances
 let alphaChart: any = null;
 let featureChart: any = null;
+const chartAnimation = useChartAnimation(() => [alphaChart, featureChart]);
 
 // Algorithm instance
 let algorithm: AdaBoost | null = null;
@@ -520,6 +522,7 @@ const renderAlphaChart = async () => {
       }]
     },
     options: {
+      animation: chartAnimation.value,
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
@@ -568,6 +571,7 @@ const renderFeatureChart = async () => {
       }]
     },
     options: {
+      animation: chartAnimation.value,
       responsive: true,
       maintainAspectRatio: false,
       plugins: {

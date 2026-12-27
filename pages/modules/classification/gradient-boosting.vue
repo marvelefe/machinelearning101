@@ -128,6 +128,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue';
+import { useChartAnimation } from '~/composables/useReducedMotion';
 import { useModuleStore } from '~/stores/module';
 import { useDataset } from '~/composables/useDataset';
 import { useModules } from '~/composables/useModules';
@@ -261,6 +262,7 @@ const featureChartCanvas = ref<HTMLCanvasElement | null>(null);
 
 // Chart instances
 let featureChart: any = null;
+const chartAnimation = useChartAnimation(() => [featureChart]);
 
 // Algorithm instance
 let algorithm: GradientBoosting | null = null;
@@ -525,6 +527,7 @@ const renderFeatureChart = async () => {
       }]
     },
     options: {
+      animation: chartAnimation.value,
       responsive: true,
       maintainAspectRatio: false,
       plugins: {

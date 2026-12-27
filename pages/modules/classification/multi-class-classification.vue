@@ -118,6 +118,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue';
+import { useChartAnimation } from '~/composables/useReducedMotion';
 import { useModuleStore } from '~/stores/module';
 import { useDataset } from '~/composables/useDataset';
 import { useModules } from '~/composables/useModules';
@@ -250,6 +251,7 @@ const classifierChartCanvas = ref<HTMLCanvasElement | null>(null);
 
 // Chart instances
 let classifierChart: any = null;
+const chartAnimation = useChartAnimation(() => [classifierChart]);
 
 // Algorithm instance
 let algorithm: MultiClassClassification | null = null;
@@ -500,6 +502,7 @@ const renderClassifierChart = async () => {
       }]
     },
     options: {
+      animation: chartAnimation.value,
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
