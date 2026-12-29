@@ -7,7 +7,7 @@
     module-id="linear-regression"
     :table-of-contents="tableOfContents"
     :parameters="parameters"
-    @load-bookmark="(val) => { parameters = val as typeof parameters; handleLoadBookmark(val); }"
+    @load-bookmark="handleLoadBookmark"
   >
     <!-- Content Section -->
     <template #content>

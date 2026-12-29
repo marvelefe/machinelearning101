@@ -89,6 +89,7 @@
 
             <!-- Interactive Tab -->
             <div v-show="activeTab === 'interactive'" class="tab-panel" role="tabpanel">
+              <PythonExport v-if="moduleId && activeTab === 'interactive'" :module-id="moduleId" />
               <slot name="interactive" />
             </div>
 
@@ -118,6 +119,7 @@ import { useModuleNavigation } from '~/composables/useModuleNavigation';
 import { useModuleStore } from '~/stores/module';
 import Breadcrumb from '~/components/shared/Breadcrumb.vue';
 import ModuleNavigation from '~/components/modules/ModuleNavigation.vue';
+import PythonExport from '~/components/modules/PythonExport.vue';
 import BookmarkButton from '~/components/shared/BookmarkButton.vue';
 import Footer from '../layout/Footer.vue';
 

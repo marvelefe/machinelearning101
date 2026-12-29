@@ -4,7 +4,7 @@
     difficulty="beginner" :estimated-time="25" :table-of-contents="tableOfContents"
     module-id="knn"
     :parameters="parameters"
-    @load-bookmark="(val) => { parameters = val as typeof parameters; handleLoadBookmark(val); }">
+    @load-bookmark="handleLoadBookmark">
     <!-- Content Section -->
     <template #content>
       <ContentRenderer v-if="content" :value="content" class="prose prose-slate max-w-none" />
