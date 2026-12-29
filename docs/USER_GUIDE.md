@@ -65,6 +65,15 @@ Each learning module has three main sections:
 - Click "Train" to run the algorithm
 - Use "Reset" to return to default settings
 
+**Export as Python**
+
+In Linear Regression, Logistic Regression, KNN and K-Means, open **Export as Python**
+on the Interactive tab. Change a setting or dataset to update the example, then
+select **Copy code** and paste it into a Python notebook with scikit-learn installed.
+The example includes your data and reports a score on the training samples.
+The regression examples update the model after each sample, so results can differ
+from the browser’s batch updates.
+
 **Visualization Panel**:
 - See your data and model in real-time
 - Interact with charts (zoom, pan, hover for details)

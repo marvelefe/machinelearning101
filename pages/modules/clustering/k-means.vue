@@ -7,7 +7,7 @@
     module-id="k-means"
     :table-of-contents="tableOfContents"
     :parameters="parameters"
-    @load-bookmark="(val) => { parameters = val as typeof parameters; handleLoadBookmark(val); }"
+    @load-bookmark="handleLoadBookmark"
   >
     
     <!-- Content Section -->
@@ -296,11 +296,8 @@ onMounted(async () => {
   moduleStore.setCurrentModule('k-means');
   moduleStore.setParameters(parameters.value);
   
-  // Load quiz data
-  await loadQuiz('k-means', '/content/modules/clustering/k-means/quiz.json');
-  
-  // Load default dataset
   await loadInitialDataset();
+  await loadQuiz('k-means', '/content/modules/clustering/k-means/quiz.json');
 });
 
 /**
@@ -597,6 +594,9 @@ const handleLoadBookmark = async (bookmarkParameters: Record<string, any>) => {
       }
     }
     
+    Object.assign(parameters.value, bookmarkParameters);
+    moduleStore.setParameters(parameters.value);
+
     // Update step-by-step mode if changed
     if (bookmarkParameters.stepByStep !== undefined) {
       stepByStepMode.value = bookmarkParameters.stepByStep;

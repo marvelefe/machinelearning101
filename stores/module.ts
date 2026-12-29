@@ -214,6 +214,7 @@ export const useModuleStore = defineStore('module', {
      * Set the current module ID
      */
     setCurrentModule(moduleId: string): void {
+      if (this.currentModule !== moduleId) this.loadDataset([]);
       this.currentModule = moduleId;
     },
 
