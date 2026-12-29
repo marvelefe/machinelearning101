@@ -157,13 +157,18 @@ const MODULE_REGISTRY: Record<string, { domain: Domain; path: string }> = {
   'model-ensembling': { domain: 'advanced', path: '/modules/advanced/model-ensembling' },
 };
 
+// Share static config requests across pages, but never across server renders.
+const configRequests = typeof window === 'undefined'
+  ? undefined
+  : new Map<string, Promise<ModuleConfig | null>>();
+
 export function useModules() {
   const progressStore = useProgressStore();
 
   /**
    * Load module configuration from content directory
    */
-  const loadModuleConfig = async (moduleId: string): Promise<ModuleConfig | null> => {
+  const fetchModuleConfig = async (moduleId: string): Promise<ModuleConfig | null> => {
     try {
       const registryEntry = MODULE_REGISTRY[moduleId];
       if (!registryEntry) {
@@ -171,11 +176,7 @@ export function useModules() {
         return null;
       }
 
-      // In a real implementation, this would fetch from the content directory
-      // For now, we'll construct the path and use dynamic import
       const configPath = `/content/modules/${registryEntry.domain}/${moduleId}/config.json`;
-      
-      // Use fetch to load the config
       const response = await fetch(configPath);
       if (!response.ok) {
         console.warn(`Failed to load config for ${moduleId}`);
@@ -188,6 +189,20 @@ export function useModules() {
       console.error(`Error loading module config for ${moduleId}:`, error);
       return null;
     }
+  };
+
+  /**
+   * Reuse pending and successful loads. A failed request can be retried.
+   */
+  const loadModuleConfig = async (moduleId: string): Promise<ModuleConfig | null> => {
+    const cached = configRequests?.get(moduleId);
+    if (cached) return cached;
+
+    const request = fetchModuleConfig(moduleId);
+    configRequests?.set(moduleId, request);
+    const config = await request;
+    if (!config) configRequests?.delete(moduleId);
+    return config;
   };
 
   /**
@@ -265,23 +280,23 @@ export function useModules() {
    * Get navigation items for all modules
    */
   const getAllModuleNavItems = async (): Promise<ModuleNavItem[]> => {
-    const items: ModuleNavItem[] = [];
+    const items = await Promise.all(
+      Object.entries(MODULE_REGISTRY).map(async ([moduleId, registryEntry]) => {
+        const config = await loadModuleConfig(moduleId);
+        if (!config) return null;
 
-    for (const [moduleId, registryEntry] of Object.entries(MODULE_REGISTRY)) {
-      const config = await loadModuleConfig(moduleId);
-      if (config) {
-        items.push({
+        return {
           id: moduleId,
           name: config.name,
           path: registryEntry.path,
           domain: registryEntry.domain,
           difficulty: config.difficulty,
           completed: progressStore.isModuleCompleted(moduleId),
-        });
-      }
-    }
+        };
+      })
+    );
 
-    return items;
+    return items.filter(item => item !== null);
   };
 
   /**
