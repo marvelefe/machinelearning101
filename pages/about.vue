@@ -191,7 +191,4 @@ useSEO({
   url: '/about/',
   type: 'website',
 })
-
-// Structured Data
-useOrganizationStructuredData()
 </script>

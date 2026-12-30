@@ -463,17 +463,6 @@ useSEO({
   section: 'Regression',
 })
 
-// Course structured data
-useCourseStructuredData({
-  name: 'Polynomial Regression',
-  description: 'Learn how polynomial regression models non-linear relationships by transforming features',
-  provider: 'Machine Learning 101',
-  url: '/modules/regression/polynomial-regression',
-  difficulty: 'intermediate',
-  timeRequired: 'PT35M',
-  keywords: ['polynomial regression', 'non-linear regression', 'machine learning', 'feature engineering'],
-})
-
 // Breadcrumb structured data
 useBreadcrumbStructuredData([
   { name: 'Home', url: '/' },

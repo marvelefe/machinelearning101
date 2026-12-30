@@ -112,10 +112,14 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAsyncData, useRequestFetch } from '#app';
 import { useBreadcrumbs } from '~/composables/useBreadcrumbs';
 import { useKeyboardShortcuts } from '../../composables/useKeyboardShortcuts';
 import { useModuleNavigation } from '~/composables/useModuleNavigation';
+import { MODULE_REGISTRY } from '~/composables/useModules';
+import { buildModuleStructuredData, useStructuredData } from '~/composables/useSEO';
 import { useModuleStore } from '~/stores/module';
+import type { ModuleConfig } from '~/types/module';
 import Breadcrumb from '~/components/shared/Breadcrumb.vue';
 import ModuleNavigation from '~/components/modules/ModuleNavigation.vue';
 import BookmarkButton from '~/components/shared/BookmarkButton.vue';
@@ -140,6 +144,41 @@ const props = withDefaults(defineProps<Props>(), {
   difficulty: 'beginner',
   tableOfContents: () => [],
 });
+
+const requestFetch = useRequestFetch();
+const { data: moduleConfig } = useAsyncData<ModuleConfig | null>(
+  `module-structured-data-${props.moduleId || 'none'}`,
+  async () => {
+    if (!props.moduleId) {
+      return null;
+    }
+    const registryEntry = MODULE_REGISTRY[props.moduleId];
+    if (!registryEntry) {
+      return null;
+    }
+    const raw = await requestFetch<ModuleConfig | string>(
+      `/content/modules/${registryEntry.domain}/${props.moduleId}/config.json`,
+    );
+    return typeof raw === 'string' ? (JSON.parse(raw) as ModuleConfig) : raw;
+  },
+  {
+    watch: [() => props.moduleId],
+  },
+);
+
+useStructuredData(
+  computed(() => {
+    if (!moduleConfig.value) {
+      return null;
+    }
+    const registryEntry = props.moduleId ? MODULE_REGISTRY[props.moduleId] : undefined;
+    return buildModuleStructuredData(moduleConfig.value, {
+      description: props.description,
+      url: registryEntry?.path,
+    });
+  }),
+  'module-structured-data',
+);
 
 // Emit event for bookmark loading
 // Requirements: 2.2, 2.3
