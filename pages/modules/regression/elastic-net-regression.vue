@@ -338,16 +338,6 @@ useSEO({
   section: 'Regression',
 })
 
-useCourseStructuredData({
-  name: 'Elastic Net Regression',
-  description: 'Learn how Elastic Net combines L1 and L2 regularization for balanced feature selection and coefficient shrinkage',
-  provider: 'Machine Learning 101',
-  url: '/modules/regression/elastic-net-regression',
-  difficulty: 'advanced',
-  timeRequired: 'PT40M',
-  keywords: ['elastic net regression', 'L1 L2 regularization', 'combined regularization', 'machine learning'],
-})
-
 useBreadcrumbStructuredData([
   { name: 'Home', url: '/' },
   { name: 'Learning Modules', url: '/modules' },

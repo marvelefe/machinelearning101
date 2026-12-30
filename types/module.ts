@@ -21,6 +21,7 @@ export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 export interface ModuleConfig {
   id: string;
   name: string;
+  description?: string;
   domain: Domain;
   difficulty: Difficulty;
   estimatedTime: number;

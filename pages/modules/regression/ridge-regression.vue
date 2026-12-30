@@ -319,16 +319,6 @@ useSEO({
   section: 'Regression',
 })
 
-useCourseStructuredData({
-  name: 'Ridge Regression',
-  description: 'Learn how Ridge regression prevents overfitting using L2 regularization',
-  provider: 'Machine Learning 101',
-  url: '/modules/regression/ridge-regression',
-  difficulty: 'intermediate',
-  timeRequired: 'PT35M',
-  keywords: ['ridge regression', 'L2 regularization', 'machine learning', 'regularization'],
-})
-
 useBreadcrumbStructuredData([
   { name: 'Home', url: '/' },
   { name: 'Learning Modules', url: '/modules' },

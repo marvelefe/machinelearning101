@@ -7,8 +7,10 @@
  * Requirements: 12.6 - SEO optimization with proper meta tags
  */
 
+import { toValue, type MaybeRefOrGetter } from 'vue'
 import { useHead, useSeoMeta } from '#app'
 import type { UseSeoMetaInput } from '@unhead/vue'
+import type { ModuleConfig } from '~/types/module'
 
 export interface SEOConfig {
   title: string
@@ -110,15 +112,67 @@ export function useSEO(config: SEOConfig) {
 /**
  * Add structured data (JSON-LD) to the page
  */
-export function useStructuredData(data: StructuredDataConfig | StructuredDataConfig[]) {
-  const structuredData = Array.isArray(data) ? data : [data]
-  
-  useHead({
-    script: structuredData.map(item => ({
-      type: 'application/ld+json',
-      children: JSON.stringify(item),
-    })),
+export function useStructuredData(
+  data: MaybeRefOrGetter<StructuredDataConfig | StructuredDataConfig[] | null | undefined>,
+  key?: string,
+) {
+  useHead(() => {
+    const resolved = toValue(data)
+    if (!resolved) {
+      return {}
+    }
+
+    const structuredData = Array.isArray(resolved) ? resolved : [resolved]
+
+    return {
+      script: structuredData.map((item, index) => ({
+        ...(key ? { key: structuredData.length > 1 ? `${key}-${index}` : key } : {}),
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify(item),
+      })),
+    }
   })
+}
+
+function resolveSiteUrl(url: string): string {
+  return url.startsWith('http://') || url.startsWith('https://')
+    ? url
+    : `${DEFAULT_SEO.siteUrl}${url}`
+}
+
+function deriveModuleDescription(config: ModuleConfig): string {
+  const objectives = config.learningObjectives.slice(0, 2).map(item => item.replace(/\.+$/, ''))
+  if (objectives.length > 0) {
+    return `${objectives.join('. ')}.`
+  }
+  return `Interactive ${config.name} module on ${DEFAULT_SEO.siteName}.`
+}
+
+/**
+ * Build Course structured data from a module's config.json metadata
+ */
+export function buildModuleStructuredData(
+  config: ModuleConfig,
+  options?: { description?: string; url?: string },
+): StructuredDataConfig {
+  const moduleUrl = options?.url || `/modules/${config.domain}/${config.id}`
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: config.name,
+    description: config.description || options?.description || deriveModuleDescription(config),
+    provider: {
+      '@type': 'Organization',
+      name: DEFAULT_SEO.siteName,
+      sameAs: DEFAULT_SEO.siteUrl,
+    },
+    url: resolveSiteUrl(moduleUrl),
+    educationalLevel: config.difficulty,
+    ...(config.learningObjectives.length > 0 && { teaches: config.learningObjectives }),
+    ...(config.estimatedTime > 0 && { timeRequired: `PT${config.estimatedTime}M` }),
+    ...(config.keywords && config.keywords.length > 0 && { keywords: config.keywords.join(', ') }),
+  }
 }
 
 /**
@@ -132,7 +186,7 @@ export function useBreadcrumbStructuredData(items: Array<{ name: string; url: st
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: `${DEFAULT_SEO.siteUrl}${item.url}`,
+      item: resolveSiteUrl(item.url),
     })),
   }
   
@@ -148,6 +202,7 @@ export function useCourseStructuredData(config: {
   provider: string
   url: string
   difficulty?: string
+  teaches?: string[]
   timeRequired?: string
   keywords?: string[]
 }) {
@@ -161,56 +216,67 @@ export function useCourseStructuredData(config: {
       name: config.provider,
       sameAs: DEFAULT_SEO.siteUrl,
     },
-    url: `${DEFAULT_SEO.siteUrl}${config.url}`,
+    url: resolveSiteUrl(config.url),
     ...(config.difficulty && { educationalLevel: config.difficulty }),
+    ...(config.teaches && config.teaches.length > 0 && { teaches: config.teaches }),
     ...(config.timeRequired && { timeRequired: config.timeRequired }),
-    ...(config.keywords && { keywords: config.keywords.join(', ') }),
+    ...(config.keywords && config.keywords.length > 0 && { keywords: config.keywords.join(', ') }),
   }
   
   useStructuredData(courseData)
 }
 
 /**
- * Generate organization structured data
+ * Build organization structured data
  */
-export function useOrganizationStructuredData() {
-  const orgData: StructuredDataConfig = {
+export function buildOrganizationStructuredData(): StructuredDataConfig {
+  return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: DEFAULT_SEO.siteName,
     url: DEFAULT_SEO.siteUrl,
-    logo: `${DEFAULT_SEO.siteUrl}/logo.png`,
-    // sameAs: [
-    //   'https://github.com/marvelefe/machinelearning101', 
-    // ],
+    logo: `${DEFAULT_SEO.siteUrl}/android-icon-192x192.png`,
+    sameAs: ['https://github.com/marvelefe/machinelearning101'],
     contactPoint: {
       '@type': 'ContactPoint',
       email: 'hello@machinelearning101.com',
       contactType: 'Customer Service',
     },
   }
-  
-  useStructuredData(orgData)
 }
 
 /**
- * Generate website structured data
+ * Generate organization structured data
  */
-export function useWebsiteStructuredData() {
-  const websiteData: StructuredDataConfig = {
+export function useOrganizationStructuredData() {
+  useStructuredData(buildOrganizationStructuredData())
+}
+
+/**
+ * Build website structured data
+ */
+export function buildWebsiteStructuredData(options?: { searchUrlTemplate?: string }): StructuredDataConfig {
+  return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: DEFAULT_SEO.siteName,
     url: DEFAULT_SEO.siteUrl,
     description: 'Learn machine learning through interactive visualizations and hands-on experimentation',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${DEFAULT_SEO.siteUrl}/search?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
+    ...(options?.searchUrlTemplate && {
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: options.searchUrlTemplate,
+        'query-input': 'required name=search_term_string',
+      },
+    }),
   }
-  
-  useStructuredData(websiteData)
+}
+
+/**
+ * Generate website structured data
+ */
+export function useWebsiteStructuredData(options?: { searchUrlTemplate?: string }) {
+  useStructuredData(buildWebsiteStructuredData(options))
 }
 
 /**

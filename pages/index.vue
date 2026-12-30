@@ -210,7 +210,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { useSEO, useWebsiteStructuredData, useOrganizationStructuredData } from '~/composables/useSEO';
+import { useSEO } from '~/composables/useSEO';
 import { useModules, DOMAINS } from '~/composables/useModules';
 import type { Domain } from '~/types/module';
 
@@ -222,10 +222,6 @@ useSEO({
   url: '/',
   type: 'website',
 })
-
-// Structured Data
-useWebsiteStructuredData()
-useOrganizationStructuredData()
 
 // Newsletter form
 const newsletterEmail = ref('');

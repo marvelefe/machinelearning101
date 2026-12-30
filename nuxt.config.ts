@@ -42,6 +42,16 @@ export default defineNuxtConfig({
     trailingSlash: false,
   },
 
+  schemaOrg: {
+    identity: {
+      type: "Organization",
+      name: "Machine Learning 101",
+      url: "https://machinelearning101.com",
+      logo: "/android-icon-192x192.png",
+      sameAs: ["https://github.com/marvelefe/machinelearning101"],
+    },
+  },
+
 
   sitemap: {
     zeroRuntime: true

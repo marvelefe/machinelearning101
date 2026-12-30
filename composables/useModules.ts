@@ -80,7 +80,7 @@ export const DOMAINS: Record<Domain, Omit<DomainInfo, 'modules'>> = {
  * This is a static registry that should match the content structure
  * Requirements: 12.2, 12.3, 12.4
  */
-const MODULE_REGISTRY: Record<string, { domain: Domain; path: string }> = {
+export const MODULE_REGISTRY: Record<string, { domain: Domain; path: string }> = {
   // Regression Domain (5 modules)
   'linear-regression': { domain: 'regression', path: '/modules/regression/linear-regression' },
   'polynomial-regression': { domain: 'regression', path: '/modules/regression/polynomial-regression' },
